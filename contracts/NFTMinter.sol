@@ -1,44 +1,30 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Counters.sol";
 
-contract NFTMinter is ERC721, ERC721URIStorage {
+contract NFTMinter is ERC721URIStorage, Ownable {
     using Counters for Counters.Counter;
-    Counters.Counter private _tokenIdCounter;
+    Counters.Counter private _tokenIds;
 
-    event Minted(address indexed minter, uint256 indexed tokenId, string tokenURI);
+    constructor() ERC721("MyNFT", "MNFT") {}
 
-    constructor() ERC721("Picasso PFP", "PFP") {}
-
-    function mintNFT(address recipient, string memory tokenURI) public {
-        _tokenIdCounter.increment();
-        uint256 newItemId = _tokenIdCounter.current();
-        _safeMint(recipient, newItemId);
-        _setTokenURI(newItemId, tokenURI);
-
-        emit Minted(recipient, newItemId, tokenURI);
-    }
-
-    // The following functions are overrides required by Solidity.
-
-    function tokenURI(uint256 tokenId)
+    function mintNFT(address recipient, string memory tokenURI)
         public
-        view
-        override(ERC721, ERC721URIStorage)
-        returns (string memory)
+        returns (uint256)
     {
-        return super.tokenURI(tokenId);
+        _tokenIds.increment();
+        uint256 newTokenId = _tokenIds.current();
+        
+        _mint(recipient, newTokenId);
+        _setTokenURI(newTokenId, tokenURI);
+        
+        return newTokenId;
     }
-
-    function supportsInterface(bytes4 interfaceId)
-        public
-        view
-        override(ERC721, ERC721URIStorage)
-        returns (bool)
-    {
-        return super.supportsInterface(interfaceId);
+    
+    function totalSupply() public view returns (uint256) {
+        return _tokenIds.current();
     }
 }
