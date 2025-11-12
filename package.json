@@ -60,7 +60,7 @@
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
     "viem": "^2.17.3",
-    "wagmi": "^2.10.10",
+    "wagmi": "^2.19.3",
     "zod": "^3.24.2"
   },
   "devDependencies": {
